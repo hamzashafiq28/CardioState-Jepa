@@ -1,0 +1,120 @@
+# CardioState-JEPA Stage 2 — cross-modal pretraining (crossjepa + supervised
+# learned_delay), RANDOM (I-JEPA multiblock ~75%) masking. Warm-start from Stage 1.
+# Same unimodal sources as Stage 1 (ECG=MIMIC, PPG=PPG_EXT, PCG=BMD-HS) plus the
+# cross-modal paired/tri datasets. delay_sup regresses tau to the measured
+# R-peak->S1 / PAT so the aligner cannot collapse to 0.
+model_config: ../model/cardiostate.yaml
+stage: stage2_sd256_crossjepa
+model:
+  ema: {total_steps: 200000}
+  loss_weights:
+    weights:
+      delay: 0.10
+      delay_sup: 5.0
+  ijepa:
+    mask_mode: multiblock
+    n_target_blocks: 4
+    target_scale: [0.185, 0.19]     # 4 x ~0.187 ~= 75% masked
+data:
+  batch_size: 64
+  num_workers: 16
+  steps_per_epoch: 2000
+  augment:
+    enabled: true
+    ecg: {powerline_prob: 0.3, emg_prob: 0.3, baseline_shift_prob: 0.2, baseline_wander_prob: 0.3, lead_mask_prob: 0.5, lead_drop_prob: 0.4, max_amplitude: 0.3}
+    ppg: {powerline_prob: 0.3, emg_prob: 0.3, baseline_shift_prob: 0.2, baseline_wander_prob: 0.3, max_amplitude: 0.3}
+    pcg: {noise_prob: 0.5, noise_amplitude: 0.08, wander_prob: 0.4, wander_amplitude: 0.08}
+  modalities:
+    ecg_mimic:
+      modality: ecg
+      type: mimic_h5
+      weight: 0.13
+      detect_beats: true
+      beat_cache: runs/cardiostate_jepa/beats/sd256/ecg_mimic.pkl
+      manifest_csv: /gpfs/work3/0/prjs1786/Project2/Cardio-Omni/data/ecg/manifest_h5.csv
+      h5_root: /projects/prjs1786/mimic_data/mimic_h5
+      fs_original: 500
+      target_length: 5000
+      normalization: channel_stats
+      normalization_preset: mimic-iv-ecg
+      clamp: 5.0
+    ppg_ext:
+      modality: ppg
+      type: single_view
+      extract: ppg
+      weight: 0.13
+      fs_target: 125
+      detect_beats: true
+      beat_cache: runs/cardiostate_jepa/beats/sd256/ppg_ext.pkl
+      inner:
+        type: ppg_ext_paired
+        modality: paired_ecg_ppg
+        root_dir: /projects/prjs1786/Project2/PPG_EXT/PPG_EXT
+        split: train
+        ppg_seconds: 10.0
+        ecg_fs_target: 500
+        ppg_fs_target: 125
+    pcg_bmdhs:
+      modality: pcg
+      type: signal_h5
+      weight: 0.11
+      detect_beats: true
+      beat_cache: runs/cardiostate_jepa/beats/sd256/pcg_bmdhs.pkl
+      h5_path: /gpfs/work3/0/prjs1786/Project2/Cardio-Omni/data/pcg/pcg.h5
+      signal_key: pcg
+      fs_source: 4000
+      fs_target: 4000
+      target_seconds: 5.0
+    paired_ecg_ppg:
+      modality: paired_ecg_ppg
+      type: ppg_ext_paired
+      weight: 0.18
+      root_dir: /projects/prjs1786/Project2/PPG_EXT/PPG_EXT
+      split: train
+      ecg_fs_target: 500
+      ppg_fs_target: 125
+      windows_at_start: true
+    paired_vitaldb:
+      modality: paired_ecg_ppg
+      type: vitaldb_shards
+      weight: 0.13
+      root_dir: /projects/prjs1786/Project2/vitaldb_windows
+      split: train
+      ecg_fs_target: 500
+      ppg_fs_target: 125
+      filter_quality: true
+    paired_ecg_pcg:
+      modality: paired_ecg_pcg
+      type: ephnogram_paired
+      weight: 0.16
+      extracted_root: /projects/prjs1786/Project2/ephnogram_extracted
+      ecg_fs_target: 500
+      pcg_fs_target: 4000
+      windows_per_record: 30
+      filter_quality: true
+    tri_senssmart:
+      modality: tri_ecg_ppg_pcg
+      type: senssmart_trimodal
+      weight: 0.16
+      zip_path: /projects/prjs1786/Project2/senssmarttech-database-of-cardiovascular-signals-synchronously-recorded-by-an-electrocardiograph-phonocardiograph-photoplethysmograph-and-accelerometer-1.0.0.zip
+      split: train
+      ecg_fs_target: 500
+      ppg_fs_target: 125
+      pcg_fs_target: 4000
+      native_fs: 1000
+      windows_per_record: 6
+      ecg_lead: II
+      ppg_channel: carotid_880nm
+      filter_quality: true
+training:
+  num_epochs: 100
+  lr: 6.0e-05
+  final_lr: 1.0e-06
+  warmup_steps: 2000
+  weight_decay: 0.05
+  opt_betas: [0.9, 0.95]
+  gradient_clip: 1.0
+  amp: true
+  amp_dtype: bfloat16
+  log_every_steps: 20
+  save_every_steps: 1000

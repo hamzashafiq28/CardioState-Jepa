@@ -1,0 +1,22 @@
+# CardioState-JEPA canonical model.
+# ViT-B encoder; shared 256 / private 512; patches {ecg:20, ppg:8, pcg:160};
+# delay-equivariant cross-modal aligner (learned_delay, supervised).
+d_model: 768
+token_rate: 25.0
+encoder: {depth: 12, num_heads: 12, mlp_ratio: 4.0, drop_path: 0.1}
+
+predictor: {dim: 384, depth: 6, num_heads: 6, mlp_ratio: 4.0, use_delay_embed: true}
+shared_dim: 256
+private_dim: 512
+projector_depth: 2
+
+patch_sizes: {ecg: 20, ppg: 8, pcg: 160}
+channels: {ecg: 12, ppg: 1, pcg: 1}
+aligner: {mode: learned_delay, max_lag_sec: 0.5, delay_sigma_sec: 0.04, supervise_delay: true, sup_huber_delta: 0.05}
+aggregator: {mode: quality_weighted}
+ema: {start: 0.998, final: 0.9999, total_steps: 300000}
+phase: {enabled: true}
+
+anchor_aux: {enabled: true, beat_sigma_sec: 0.08}
+shared_private: {private_modality: true, shared_adversarial: false, adv_lambda: 1.0}
+lambda_private_prediction: 0.5

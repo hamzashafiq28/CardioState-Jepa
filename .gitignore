@@ -1,0 +1,23 @@
+# caches / build junk
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.DS_Store
+
+# local run outputs / logs
+runs/
+logs/
+*.out
+*.err
+
+# model weights & HF export (download weights from the Hugging Face Hub)
+cardio_state_weights/
+hf_repo/
+*.pt
+*.safetensors
+
+# placeholder checkpoint/data roots created by the de-pathed defaults
+# (root-anchored so they DON'T match cardiostate_jepa/data/ etc.)
+/checkpoints/
+/data/

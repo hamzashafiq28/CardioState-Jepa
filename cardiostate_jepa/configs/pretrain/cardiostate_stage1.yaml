@@ -1,0 +1,87 @@
+# CardioState-JEPA Stage 1 — unimodal pretraining, RANDOM (I-JEPA multiblock ~75%) masking.
+# One source per modality: ECG = MIMIC, PPG = PPG_EXT, PCG = BMD-HS.
+model_config: ../model/cardiostate.yaml
+stage: stage1_unimodal
+model:
+  ijepa:
+    mask_mode: multiblock
+    n_target_blocks: 4
+    target_scale: [0.185, 0.19]     # 4 x ~0.187 ~= 75% masked
+data:
+  batch_size: 196
+  num_workers: 16
+  steps_per_epoch: 2000
+  augment:
+    enabled: true
+    ecg:
+      powerline_prob: 0.3
+      emg_prob: 0.3
+      baseline_shift_prob: 0.2
+      baseline_wander_prob: 0.3
+      lead_mask_prob: 0.5
+      lead_drop_prob: 0.4
+      max_amplitude: 0.3
+    ppg:
+      powerline_prob: 0.3
+      emg_prob: 0.3
+      baseline_shift_prob: 0.2
+      baseline_wander_prob: 0.3
+      max_amplitude: 0.3
+    pcg:
+      noise_prob: 0.5
+      noise_amplitude: 0.08
+      wander_prob: 0.4
+      wander_amplitude: 0.08
+  modalities:
+    ecg_mimic:
+      modality: ecg
+      type: mimic_h5
+      weight: 0.40
+      detect_beats: true
+      beat_cache: runs/cardiostate_jepa/beats/sd256/ecg_mimic.pkl
+      manifest_csv: /gpfs/work3/0/prjs1786/Project2/Cardio-Omni/data/ecg/manifest_h5.csv
+      h5_root: /projects/prjs1786/mimic_data/mimic_h5
+      fs_original: 500
+      target_length: 5000
+      normalization: channel_stats
+      normalization_preset: mimic-iv-ecg
+      clamp: 5.0
+    ppg_ext:
+      modality: ppg
+      type: single_view
+      extract: ppg
+      weight: 0.35
+      fs_target: 125
+      detect_beats: true
+      beat_cache: runs/cardiostate_jepa/beats/sd256/ppg_ext.pkl
+      inner:
+        type: ppg_ext_paired
+        modality: paired_ecg_ppg
+        root_dir: /projects/prjs1786/Project2/PPG_EXT/PPG_EXT
+        split: train
+        ppg_seconds: 10.0
+        ecg_fs_target: 500
+        ppg_fs_target: 125
+    pcg_bmdhs:
+      modality: pcg
+      type: signal_h5
+      weight: 0.25
+      detect_beats: true
+      beat_cache: runs/cardiostate_jepa/beats/sd256/pcg_bmdhs.pkl
+      h5_path: /gpfs/work3/0/prjs1786/Project2/Cardio-Omni/data/pcg/pcg.h5
+      signal_key: pcg
+      fs_source: 4000
+      fs_target: 4000
+      target_seconds: 5.0
+training:
+  num_epochs: 150
+  lr: 0.00012
+  final_lr: 1.0e-06
+  warmup_steps: 4000
+  weight_decay: 0.05
+  opt_betas: [0.9, 0.95]
+  gradient_clip: 1.0
+  amp: true
+  amp_dtype: bfloat16
+  log_every_steps: 20
+  save_every_steps: 1000

@@ -1,0 +1,17 @@
+# Core
+torch>=2.1
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+pyyaml>=6.0
+# Data formats
+h5py>=3.8
+pyarrow>=12.0        # parquet (PulseLM v2 PPG)
+wfdb>=4.1            # PTB-XL / EPHNOGRAM WFDB records
+soundfile>=0.12      # CirCor PCG wav decoding
+openpyxl>=3.1        # PPG-BP xlsx manifest
+vitaldb>=1.4         # VitalDB .vital file parsing (synchronized ECG+PPG+ABP)
+# Evaluation
+scikit-learn>=1.3
+# Tests
+pytest>=7.4

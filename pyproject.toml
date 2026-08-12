@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cardiostate-jepa"
+version = "0.1.0"
+description = "CardioState-JEPA: delay-equivariant, shared-private joint-embedding predictive learning for ECG, PPG, and PCG."
+requires-python = ">=3.9"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+include = ["cardiostate_jepa*"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
+testpaths = ["tests"]
+addopts = "-q"
