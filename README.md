@@ -6,17 +6,11 @@
 <div align="center">
 <a href="#"><img src="https://img.shields.io/badge/Project-Page-blue?style=for-the-badge"></a>
 <a href="#"><img src="https://img.shields.io/badge/arXiv-Paper-red?style=for-the-badge"></a>
-<a href="#"><img src="https://img.shields.io/badge/Checkpoint-%F0%9F%A4%97%20Hugging%20Face-yellow?style=for-the-badge"></a>
+<a href="https://huggingface.co/hamzashafiq/CardioState-JEPA"><img src="https://img.shields.io/badge/Checkpoint-%F0%9F%A4%97%20Hugging%20Face-yellow?style=for-the-badge"></a>
 <a href="https://huggingface.co/datasets/Manhph2211/PulseLM"><img src="https://img.shields.io/badge/PPG%20Data-%F0%9F%A4%97%20PulseLM-orange?style=for-the-badge"></a>
 </div>
 
-<!-- NOTE (anonymity): links above are placeholders. Fill in the project page, arXiv,
-     and Hugging Face checkpoint URLs after de-anonymization. See "Anonymous review". -->
-
-<div align="center">
-  <!-- Author list — add after de-anonymization -->
-  <em>Anonymous submission — under review</em>
-</div>
+<!-- Project-page and arXiv badges are placeholders until those links go live. -->
 <br>
 
 <div align="center">
@@ -90,7 +84,7 @@ All downstream evaluations use **patient-disjoint** splits and a frozen encoder 
 ## :hammer_and_wrench: Installation
 
 ```bash
-git clone https://github.com/<your-username>/CardioState_Jepa.git && cd CardioState_Jepa
+git clone https://github.com/hamzashafiq28/CardioState-JEPA.git && cd CardioState-JEPA
 conda create -n cstate python=3.10 && conda activate cstate
 pip install -r requirements.txt
 pip install -e .          # installs the `cardiostate_jepa` package
@@ -107,7 +101,7 @@ it together with the matching architecture config shipped in this repo:
 **Download from the Hub:**
 
 ```bash
-huggingface-cli download <your-hf-username>/CardioState-JEPA \
+huggingface-cli download hamzashafiq/CardioState-JEPA \
     cardiostate_encoder.pt --local-dir cardio_state_weights/
 ```
 
@@ -115,7 +109,7 @@ or in Python:
 
 ```python
 from huggingface_hub import hf_hub_download
-ckpt = hf_hub_download("<your-hf-username>/CardioState-JEPA", "cardiostate_encoder.pt")
+ckpt = hf_hub_download("hamzashafiq/CardioState-JEPA", "cardiostate_encoder.pt")
 ```
 
 **Load the encoder and extract cardiac codes:**
@@ -149,7 +143,7 @@ standard `AutoModel.from_pretrained(..., trust_remote_code=True)` interface:
 from transformers import AutoModel
 import torch
 
-model = AutoModel.from_pretrained("<your-hf-username>/CardioState-JEPA",
+model = AutoModel.from_pretrained("hamzashafiq/CardioState-JEPA",
                                   trust_remote_code=True).eval()
 
 ppg = torch.randn(2, 1, 1250)            # [batch, 1 ch, 10 s @ 125 Hz]
@@ -171,7 +165,7 @@ encoder, point the runner at the checkpoint via `CSTATE_CKPT` and select `--mode
 
 ```bash
 # 1) get the weights (once)
-huggingface-cli download <your-hf-username>/CardioState-JEPA \
+huggingface-cli download hamzashafiq/CardioState-JEPA \
     cardiostate_encoder.pt --local-dir cardio_state_weights/
 
 # 2) point the runner at the weights + the matching architecture config
