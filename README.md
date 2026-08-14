@@ -216,10 +216,13 @@ environment variables.
 ## :page_facing_up: Citation
 
 ```bibtex
-@inproceedings{cardiostatejepa,
-  title     = {CardioState-JEPA: Delay-Aware Cross-Modal Learning of a Shared Cardiac Representation},
-  author    = {Anonymous},
-  booktitle = {Under review},
-  year      = {2026}
+@misc{shafiq2026cardiostatejepadelayawarecrossmodallearning,
+      title={CardioState-JEPA: Delay-Aware Cross-Modal Learning of a Shared Cardiac Representation}, 
+      author={Hamza Shafiq and Hung Manh Pham and Bin Zhu and Pan Zhou and Jun Hu and Aaqib Saeed},
+      year={2026},
+      eprint={2608.12944},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2608.12944}, 
 }
 ```
