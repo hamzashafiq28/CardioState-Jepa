@@ -4,7 +4,7 @@
 </div>
 
 <div align="center">
-<a href="#"><img src="https://img.shields.io/badge/Project-Page-blue?style=for-the-badge"></a>
+<a href="https://hamzashafiq28.github.io/projects/cardiostate-jepa/"><img src="https://img.shields.io/badge/Project-Page-blue?style=for-the-badge"></a>
 <a href="https://arxiv.org/abs/2608.12944"><img src="https://img.shields.io/badge/arXiv-Paper-red?style=for-the-badge"></a>
 <a href="https://huggingface.co/hamzashafiq/CardioState-JEPA"><img src="https://img.shields.io/badge/Checkpoint-%F0%9F%A4%97%20Hugging%20Face-yellow?style=for-the-badge"></a>
 <a href="https://huggingface.co/datasets/Manhph2211/PulseLM"><img src="https://img.shields.io/badge/PPG%20Data-%F0%9F%A4%97%20PulseLM-orange?style=for-the-badge"></a>
