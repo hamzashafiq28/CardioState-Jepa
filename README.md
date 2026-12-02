@@ -1,16 +1,33 @@
-<div align="center" style="font-size: 5em;">
-  <strong>CardioState-JEPA: Delay-Aware Cross-Modal Learning<br/>of a Shared Cardiac Representation</strong>
-  <br><br>
-</div>
+# CardioState-JEPA: Delay-Aware Cross-Modal Learning of a Shared Cardiac Representation
+
+**Accepted at AAAI 2027 — AAAI Conference on Artificial Intelligence**
+
+**A self-supervised cardiac foundation model for ECG, PPG and PCG waveform representation learning.**
 
 <div align="center">
-<a href="https://hamzashafiq28.github.io/projects/cardiostate-jepa/"><img src="https://img.shields.io/badge/Project-Page-blue?style=for-the-badge"></a>
-<a href="https://arxiv.org/abs/2608.12944"><img src="https://img.shields.io/badge/arXiv-Paper-red?style=for-the-badge"></a>
-<a href="https://huggingface.co/hamzashafiq/CardioState-JEPA"><img src="https://img.shields.io/badge/Checkpoint-%F0%9F%A4%97%20Hugging%20Face-yellow?style=for-the-badge"></a>
-<a href="https://huggingface.co/datasets/Manhph2211/PulseLM"><img src="https://img.shields.io/badge/PPG%20Data-%F0%9F%A4%97%20PulseLM-orange?style=for-the-badge"></a>
+<img src="https://img.shields.io/badge/AAAI%202027-Accepted-006B54?style=for-the-badge" alt="Accepted at AAAI 2027">
+<a href="https://hamzashafiq28.github.io/projects/cardiostate-jepa/"><img src="https://img.shields.io/badge/Project-Page-blue?style=for-the-badge" alt="CardioState-JEPA project website"></a>
+<a href="https://arxiv.org/abs/2608.12944"><img src="https://img.shields.io/badge/arXiv-Paper-red?style=for-the-badge" alt="CardioState-JEPA research paper on arXiv"></a>
+<a href="https://huggingface.co/hamzashafiq/CardioState-JEPA"><img src="https://img.shields.io/badge/Checkpoint-%F0%9F%A4%97%20Hugging%20Face-yellow?style=for-the-badge" alt="Pretrained cardiac foundation model on Hugging Face"></a>
+<a href="https://huggingface.co/datasets/Manhph2211/PulseLM"><img src="https://img.shields.io/badge/PPG%20Data-%F0%9F%A4%97%20PulseLM-orange?style=for-the-badge" alt="PulseLM PPG benchmark dataset"></a>
 </div>
 
-<!-- Project-page and arXiv badges are placeholders until those links go live. -->
+**Authors:** Hamza Shafiq, Hung Manh Pham, Bin Zhu, Pan Zhou, Jun Hu, and Aaqib Saeed.
+
+[Research paper (arXiv:2608.12944)](https://arxiv.org/abs/2608.12944) · [Project website](https://hamzashafiq28.github.io/projects/cardiostate-jepa/) · [Pretrained encoder](https://huggingface.co/hamzashafiq/CardioState-JEPA) · [Citation](#citation)
+
+## Overview: Multimodal cardiac foundation model
+
+CardioState-JEPA learns a shared cardiac representation from electrocardiography (ECG), photoplethysmography (PPG), and phonocardiography (PCG). It uses self-supervised learning and a delay-aware joint-embedding predictive architecture (JEPA) to align electrical, peripheral pulse and acoustic measurements of the cardiac cycle. A single pretrained Transformer encoder supports downstream representation extraction from each modality independently, including wearable PPG signals, 12-lead ECG waveforms and heart sounds. The model is evaluated with frozen linear probes across 25 downstream tasks, including ECG classification, PPG classification and physiological regression, and heart murmur detection.
+
+### Research contributions
+
+- **Cross-modal physiological signal representation learning:** shared latent cardiac states across ECG, PPG and PCG rather than separate sensor-specific encoders.
+- **Delay-aware JEPA pretraining:** learned alignment accounts for electromechanical coupling and pulse transit delays when predicting latent states across modalities.
+- **Two-stage self-supervised learning:** unimodal pretraining followed by paired cross-modal alignment, addressing the scarcity of synchronized cardiac recordings.
+- **Reusable pretrained cardiac encoder:** a shared ViT-B Transformer checkpoint, 768-dimensional pooled cardiac embeddings, and a frozen linear-probe evaluation harness.
+
+
 <br>
 
 <div align="center">
@@ -42,8 +59,8 @@ unimodal data, then **Stage&nbsp;II** uses paired data to align modalities in la
 time.
 
 Evaluated as a **frozen encoder** across **25 downstream tasks** spanning ECG, PPG, and PCG,
-a single shared encoder improves average **PPG** classification by **+8.2** AUROC, **PCG**
-murmur detection by **+18.8** AUROC, and **ECG** classification by **+15.5** AUROC over the
+a single shared encoder improves average **PPG** classification by **+8.2** AUROC points, **PCG**
+murmur detection by **+18.8** AUROC points, and **ECG** classification by **+15.6** AUROC points over the
 best self-supervised signal baseline, and matches or exceeds cardiac models trained with
 privileged clinical text or supervised labels on several ECG benchmarks.
 
@@ -213,7 +230,31 @@ The ECG and PCG probes work the same way — `cardiostate_jepa.evaluation.baseli
 (`--dataset circor --task murmur`) — all with `--model cardiostate` and the same `CSTATE_*`
 environment variables.
 
-## :page_facing_up: Citation
+## Frequently asked research questions
+
+### What is CardioState-JEPA?
+
+CardioState-JEPA is a self-supervised multimodal cardiac foundation model that learns a shared representation across ECG, PPG and PCG using a joint-embedding predictive architecture. It predicts masked latent cardiac states rather than reconstructing raw waveforms.
+
+### Can a single pretrained encoder process ECG, PPG and PCG separately?
+
+Yes. The released shared encoder accepts each modality through its corresponding tokenizer. The provided evaluation code supports 12-lead ECG at 500 Hz, single-channel PPG at 125 Hz, and single-channel PCG at 4,000 Hz, producing pooled 768-dimensional representations.
+
+### How does CardioState-JEPA account for physiological delays between cardiac signals?
+
+A learned delay aligner matches latent representations at corresponding cardiac times, accounting for the timing differences between electrical activation, heart sounds and peripheral pulse arrival. Two-stage training combines abundant unimodal data with paired recordings.
+
+### How is CardioState-JEPA evaluated on cardiac signal benchmarks?
+
+The paper reports patient-disjoint frozen-encoder linear-probe evaluations, including PulseLM PPG tasks, ECG classification benchmarks, CirCor murmur detection and CinC2016 abnormal heart sound classification. See the results table and paper for metrics, baselines and evaluation protocols.
+
+### Where can researchers download the pretrained cardiac encoder?
+
+The checkpoint and Transformers-compatible model are available on [Hugging Face](https://huggingface.co/hamzashafiq/CardioState-JEPA). This repository provides the matching architecture configuration and evaluation instructions.
+
+## Citation
+
+CardioState-JEPA has been accepted at AAAI 2027. Until the official proceedings citation is available, please cite the accessible arXiv version below. The conference acceptance is noted separately from the preprint publication year.
 
 ```bibtex
 @misc{shafiq2026cardiostatejepadelayawarecrossmodallearning,
